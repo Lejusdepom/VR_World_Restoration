@@ -3,6 +3,8 @@ using UnityEngine;
 [ExecuteAlways]
 public class CloudController : MonoBehaviour
 {
+    private const float RainCloudColorMultiplier = 0.75f;
+
     public Material cloudMaterial;
 
     [Tooltip("Controls the displacement of the cloud mesh.")]
@@ -23,6 +25,7 @@ public class CloudController : MonoBehaviour
     private Renderer cloudRenderer;
     private MaterialPropertyBlock cloudProperties;
     private bool warnedAboutSetup;
+    private bool rainySky;
 
     void OnEnable()
     {
@@ -74,9 +77,21 @@ public class CloudController : MonoBehaviour
         float cloudAlpha = normalizedCloudCover > 0f ? Mathf.Lerp(0.5f, 6f, normalizedCloudCover) : 0f;
         float alphaClip = normalizedCloudCover > 0f ? Mathf.Lerp(0.3f, 0f, normalizedCloudCover) : 1f;
 
+        // The shader also derives opacity from cloud color.
+        if (rainySky) cloudAlpha /= RainCloudColorMultiplier;
+
         cloudProperties.SetFloat("_CloudAlpha", cloudAlpha);
         cloudProperties.SetFloat("_Alpha_clip", alphaClip);
         cloudProperties.SetFloat("_VertexOffset", vertexOffset);
+
+        Color cloudColor = cloudMaterial.GetColor("_CloudsColor");
+        if (rainySky)
+        {
+            cloudColor.r *= RainCloudColorMultiplier;
+            cloudColor.g *= RainCloudColorMultiplier;
+            cloudColor.b *= RainCloudColorMultiplier;
+        }
+        cloudProperties.SetColor("_CloudsColor", cloudColor);
 
         float windRad = (90f - windDirection) * Mathf.Deg2Rad;
         Vector2 windDir = Application.IsPlaying(gameObject)
@@ -98,16 +113,25 @@ public class CloudController : MonoBehaviour
 
     public void SetClearSky()
     {
+        rainySky = false;
         SetClouds(0f, windSpeed, windDirection);
     }
 
     public void SetPartlyCloudySky()
     {
+        rainySky = false;
         SetClouds(15f, windSpeed, windDirection);
     }
 
     public void SetCloudySky()
     {
+        rainySky = false;
+        SetClouds(100f, windSpeed, windDirection);
+    }
+
+    public void SetRainySky()
+    {
+        rainySky = true;
         SetClouds(100f, windSpeed, windDirection);
     }
 }
