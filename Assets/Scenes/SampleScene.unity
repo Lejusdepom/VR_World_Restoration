@@ -24211,7 +24211,7 @@ ParticleSystem:
         m_RotationOrder: 4
     randomizeRotationDirection: 0
     gravitySource: 0
-    maxNumParticles: 6000
+    maxNumParticles: 2000
     customEmitterVelocity: {x: 0, y: 0, z: 0}
     size3D: 1
     rotation3D: 0
@@ -28561,7 +28561,7 @@ MonoBehaviour:
   splashSystem: {fileID: 1437356246656575872}
   rainIntensity: 1
   splashIntensity: 1
-  maxRainEmission: 4000
+  maxRainEmission: 2000
   isRaining: 0
 --- !u!199 &7852117670801031040
 ParticleSystemRenderer:

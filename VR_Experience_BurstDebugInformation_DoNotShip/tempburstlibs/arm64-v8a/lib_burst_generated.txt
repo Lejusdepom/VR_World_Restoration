@@ -12,6 +12,7 @@ Library: C:\Users\Utilizador\Documents\RVA\RVA_Project2\Temp\BurstOutput\tempbur
 --float-mode=Fast
 --generate-link-xml=Temp\burst.link.xml
 --temp-folder=C:\Users\Utilizador\Documents\RVA\RVA_Project2\Temp\Burst
+--debug=LineOnly
 --force-disable-frame-info-registration
 --key-folder=C:/Program Files/Unity/Hub/Editor/6000.0.38f1/Editor/Data/PlaybackEngines/AndroidPlayer
 --decode-folder=C:\Users\Utilizador\Documents\RVA\RVA_Project2\Library\Burst
@@ -31,6 +32,7 @@ Library: C:\Users\Utilizador\Documents\RVA\RVA_Project2\Temp\BurstOutput\tempbur
 --target-framework=NetFramework
 --generate-link-xml=Temp\burst.link.xml
 --temp-folder=C:\Users\Utilizador\Documents\RVA\RVA_Project2\Temp\Burst
+--debug=LineOnly
 --force-disable-frame-info-registration
 --key-folder=C:/Program Files/Unity/Hub/Editor/6000.0.38f1/Editor/Data/PlaybackEngines/AndroidPlayer
 --decode-folder=C:\Users\Utilizador\Documents\RVA\RVA_Project2\Library\Burst
@@ -118,6 +120,7 @@ Library: C:\Users\Utilizador\Documents\RVA\RVA_Project2\Temp\BurstOutput\tempbur
 --target-framework=NetFramework
 --generate-link-xml=Temp\burst.link.xml
 --temp-folder=C:\Users\Utilizador\Documents\RVA\RVA_Project2\Temp\Burst
+--debug=LineOnly
 --force-disable-frame-info-registration
 --key-folder=C:/Program Files/Unity/Hub/Editor/6000.0.38f1/Editor/Data/PlaybackEngines/AndroidPlayer
 --decode-folder=C:\Users\Utilizador\Documents\RVA\RVA_Project2\Library\Burst
