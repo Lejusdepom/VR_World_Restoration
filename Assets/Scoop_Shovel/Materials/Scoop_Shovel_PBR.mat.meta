@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: 6ef014769eaf85c4d8f80c52799f1930
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 2100000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 415738
+  packageName: Scoop Shovel
+  packageVersion: 1.0
+  assetPath: Assets/Scoop_Shovel/Materials/Scoop_Shovel_PBR.mat
+  uploadId: 1016364

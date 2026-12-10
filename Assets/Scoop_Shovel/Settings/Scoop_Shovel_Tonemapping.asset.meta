@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: 6c9a743646814843b79fcf0286bf4ee9
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 11400000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 415738
+  packageName: Scoop Shovel
+  packageVersion: 1.0
+  assetPath: Assets/Scoop_Shovel/Settings/Scoop_Shovel_Tonemapping.asset
+  uploadId: 1016364

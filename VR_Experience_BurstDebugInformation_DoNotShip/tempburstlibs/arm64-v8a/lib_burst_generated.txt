@@ -1,6 +1,7 @@
 Library: C:\Users\Utilizador\Documents\RVA\RVA_Project2\Temp\BurstOutput\tempburstlibs\arm64-v8a\lib_burst_generated
 --platform=Android
---backend=burst-llvm-18
+--minimum-os-version=
+--backend=burst-llvm-19
 --target=ARMV8A_AARCH64
 --global-safety-checks-setting=Off
 --disable-safety-checks
@@ -11,6 +12,7 @@ Library: C:\Users\Utilizador\Documents\RVA\RVA_Project2\Temp\BurstOutput\tempbur
 --float-mode=Fast
 --generate-link-xml=Temp\burst.link.xml
 --temp-folder=C:\Users\Utilizador\Documents\RVA\RVA_Project2\Temp\Burst
+--force-disable-frame-info-registration
 --key-folder=C:/Program Files/Unity/Hub/Editor/6000.0.38f1/Editor/Data/PlaybackEngines/AndroidPlayer
 --decode-folder=C:\Users\Utilizador\Documents\RVA\RVA_Project2\Library\Burst
 --output=C:\Users\Utilizador\Documents\RVA\RVA_Project2\Temp\BurstOutput\tempburstlibs\arm64-v8a\lib_burst_generated
@@ -19,7 +21,8 @@ Library: C:\Users\Utilizador\Documents\RVA\RVA_Project2\Temp\BurstOutput\tempbur
 --method=Unity.Jobs.IJobForExtensions+ForJobStruct`1[[UnityEngine.Rendering.Universal.ZBinningJob, Unity.RenderPipelines.Universal.Runtime, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null]], UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null::Execute(UnityEngine.Rendering.Universal.ZBinningJob&, Unity.RenderPipelines.Universal.Runtime, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null|System.IntPtr, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089|System.IntPtr, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089|Unity.Jobs.LowLevel.Unsafe.JobRanges&, UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null|System.Int32, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089)--77fc393cb521ac129b1392d4eb94d29a
 --method=Unity.Jobs.IJobForExtensions+ForJobStruct`1[[UnityEngine.Rendering.Universal.TileRangeExpansionJob, Unity.RenderPipelines.Universal.Runtime, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null]], UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null::Execute(UnityEngine.Rendering.Universal.TileRangeExpansionJob&, Unity.RenderPipelines.Universal.Runtime, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null|System.IntPtr, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089|System.IntPtr, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089|Unity.Jobs.LowLevel.Unsafe.JobRanges&, UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null|System.Int32, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089)--adceb2156d08d59afc9749dc2521fd2b
 --platform=Android
---backend=burst-llvm-18
+--minimum-os-version=
+--backend=burst-llvm-19
 --target=ARMV8A_AARCH64
 --global-safety-checks-setting=Off
 --meta-data-generation=False
@@ -28,6 +31,7 @@ Library: C:\Users\Utilizador\Documents\RVA\RVA_Project2\Temp\BurstOutput\tempbur
 --target-framework=NetFramework
 --generate-link-xml=Temp\burst.link.xml
 --temp-folder=C:\Users\Utilizador\Documents\RVA\RVA_Project2\Temp\Burst
+--force-disable-frame-info-registration
 --key-folder=C:/Program Files/Unity/Hub/Editor/6000.0.38f1/Editor/Data/PlaybackEngines/AndroidPlayer
 --decode-folder=C:\Users\Utilizador\Documents\RVA\RVA_Project2\Library\Burst
 --output=C:\Users\Utilizador\Documents\RVA\RVA_Project2\Temp\BurstOutput\tempburstlibs\arm64-v8a\lib_burst_generated
@@ -104,7 +108,8 @@ Library: C:\Users\Utilizador\Documents\RVA\RVA_Project2\Temp\BurstOutput\tempbur
 --method=UnityEngine.XR.Interaction.Toolkit.Interactors.Visuals.CurveVisualController, Unity.XR.Interaction.Toolkit, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null::AdjustCastHitEndPoint(Unity.Mathematics.float3&, Unity.Mathematics, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null|Unity.Mathematics.float3&, Unity.Mathematics, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null|Unity.Mathematics.float3&, Unity.Mathematics, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null|Unity.Mathematics.float3&, Unity.Mathematics, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null|System.Single&, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089|Unity.Mathematics.float3&, Unity.Mathematics, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null)--26b738f183433ff6f246641cdbfb8374
 --method=UnityEngine.XR.Interaction.Toolkit.Inputs.XRTransformStabilizer, Unity.XR.Interaction.Toolkit, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null::StabilizeTransform(Unity.Mathematics.float3&, Unity.Mathematics, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null|Unity.Mathematics.quaternion&, Unity.Mathematics, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null|Unity.Mathematics.float3&, Unity.Mathematics, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null|Unity.Mathematics.quaternion&, Unity.Mathematics, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null|System.Single, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089|System.Single, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089|System.Single, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089|Unity.Mathematics.float3&, Unity.Mathematics, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null|Unity.Mathematics.quaternion&, Unity.Mathematics, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null)--0a833071528b4df953c77147f8c69da5
 --platform=Android
---backend=burst-llvm-18
+--minimum-os-version=
+--backend=burst-llvm-19
 --target=ARMV8A_AARCH64
 --global-safety-checks-setting=Off
 --meta-data-generation=False
@@ -113,6 +118,7 @@ Library: C:\Users\Utilizador\Documents\RVA\RVA_Project2\Temp\BurstOutput\tempbur
 --target-framework=NetFramework
 --generate-link-xml=Temp\burst.link.xml
 --temp-folder=C:\Users\Utilizador\Documents\RVA\RVA_Project2\Temp\Burst
+--force-disable-frame-info-registration
 --key-folder=C:/Program Files/Unity/Hub/Editor/6000.0.38f1/Editor/Data/PlaybackEngines/AndroidPlayer
 --decode-folder=C:\Users\Utilizador\Documents\RVA\RVA_Project2\Library\Burst
 --output=C:\Users\Utilizador\Documents\RVA\RVA_Project2\Temp\BurstOutput\tempburstlibs\arm64-v8a\lib_burst_generated

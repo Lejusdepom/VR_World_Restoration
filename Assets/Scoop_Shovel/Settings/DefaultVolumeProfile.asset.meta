@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: c5fba08205fe4869a3899a3b2d4cf271
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 11400000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 415738
+  packageName: Scoop Shovel
+  packageVersion: 1.0
+  assetPath: Assets/Scoop_Shovel/Settings/DefaultVolumeProfile.asset
+  uploadId: 1016364

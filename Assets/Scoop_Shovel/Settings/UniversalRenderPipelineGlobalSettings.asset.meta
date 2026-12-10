@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: e322ac319ddc4f618aa17038002797f3
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 11400000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 415738
+  packageName: Scoop Shovel
+  packageVersion: 1.0
+  assetPath: Assets/Scoop_Shovel/Settings/UniversalRenderPipelineGlobalSettings.asset
+  uploadId: 1016364
