@@ -56,5 +56,5 @@
         "temp/": true,
         "Temp/": true
     },
-    "dotnet.defaultSolution": "RVA_Project2.sln"
+    "dotnet.defaultSolution": "VR_World_Restoration.sln"
 }
