@@ -4,9 +4,9 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// Put on a tree (or sapling prefab). Add one child GameObject per growth stage, in order
-/// (stump -> ... -> full tree) and list them in Stages. Any number of stages works;
-/// they are spread evenly over Days To Fully Grow. Only one stage is active at a time.
+/// Put on a tree (or sapling prefab). Stage 1 can be this object's own mesh (First Stage Is This Object);
+/// the Stages list holds the later stages (child objects), in order up to the full tree.
+/// Any number of stages works; they are spread evenly over Days To Fully Grow.
 /// </summary>
 public class TreeGrowth : MonoBehaviour
 {
@@ -21,10 +21,12 @@ public class TreeGrowth : MonoBehaviour
         public GameObject model;
     }
 
+    [Tooltip("The object's own Mesh Renderer is the first stage. 'Stages' then lists the stages after it.")]
+    public bool firstStageIsThisObject = true;
     public List<Stage> stages = new List<Stage>();
 
     [Min(1)] public int daysToFullyGrow = 5;
-    [Tooltip("Pre-placed stumps: on. Saplings you spawn and plant: off, then call Plant().")]
+    [Tooltip("Pre-placed stumps: on. Saplings you spawn and plant: OFF (PlantableSapling calls Plant()).")]
     public bool startPlanted = true;
 
     [Header("Grass around this tree")]
@@ -39,6 +41,9 @@ public class TreeGrowth : MonoBehaviour
     int plantedDay;
     int currentStage = -1;
     Vector3[] baseScales;
+    Renderer selfRenderer;
+
+    int StageCount => stages.Count + (firstStageIsThisObject ? 1 : 0);
 
     public bool IsPlanted => isPlanted;
     public float Progress => !isPlanted ? 0f
@@ -50,9 +55,20 @@ public class TreeGrowth : MonoBehaviour
         isPlanted = startPlanted;
         plantedDay = DayManager.CurrentDay;
 
-        baseScales = new Vector3[stages.Count];
-        for (int i = 0; i < stages.Count; i++)
-            if (stages[i].model != null) baseScales[i] = stages[i].model.transform.localScale;
+        if (firstStageIsThisObject)
+        {
+            selfRenderer = GetComponent<Renderer>();
+            if (selfRenderer == null)
+                Debug.LogWarning("TreeGrowth: 'First Stage Is This Object' needs a Mesh Renderer on this same object. " +
+                                 "If the sapling mesh is on a child, turn the option off and add that child as a stage.", this);
+        }
+
+        baseScales = new Vector3[StageCount];
+        for (int i = 0; i < baseScales.Length; i++)
+        {
+            Transform t = TransformAt(i);
+            if (t != null) baseScales[i] = t.localScale;
+        }
     }
 
     void OnEnable()
@@ -79,9 +95,37 @@ public class TreeGrowth : MonoBehaviour
 
     void OnDayChanged(int day) => ApplyStage(true);
 
+    bool IsSelfStage(int i) => firstStageIsThisObject && i == 0;
+
+    GameObject ModelAt(int i)
+    {
+        int listIndex = firstStageIsThisObject ? i - 1 : i;
+        return stages[listIndex].model;
+    }
+
+    // The root for the self stage, otherwise the stage's model.
+    Transform TransformAt(int i)
+    {
+        if (IsSelfStage(i)) return transform;
+        GameObject model = ModelAt(i);
+        return model != null ? model.transform : null;
+    }
+
+    void SetStageVisible(int i, bool visible)
+    {
+        if (IsSelfStage(i))
+        {
+            if (selfRenderer != null) selfRenderer.enabled = visible;
+            return;
+        }
+
+        GameObject model = ModelAt(i);
+        if (model != null) model.SetActive(visible);
+    }
+
     void ApplyStage(bool animate)
     {
-        int count = stages.Count;
+        int count = StageCount;
         if (count == 0) return;
 
         int index = Mathf.Clamp(Mathf.RoundToInt(Progress * (count - 1)), 0, count - 1);
@@ -90,18 +134,17 @@ public class TreeGrowth : MonoBehaviour
         StopAllCoroutines();
         for (int i = 0; i < count; i++)
         {
-            GameObject model = stages[i].model;
-            if (model == null) continue;
-            model.transform.localScale = baseScales[i];
-            model.SetActive(i == index);
+            Transform t = TransformAt(i);
+            if (t != null) t.localScale = baseScales[i];
+            SetStageVisible(i, i == index);
         }
 
         bool changedFromBefore = currentStage >= 0;
         currentStage = index;
 
-        GameObject active = stages[index].model;
+        Transform active = TransformAt(index);
         if (animate && changedFromBefore && popDuration > 0f && active != null)
-            StartCoroutine(Pop(active.transform, baseScales[index]));
+            StartCoroutine(Pop(active, baseScales[index]));
     }
 
     IEnumerator Pop(Transform target, Vector3 finalScale)
