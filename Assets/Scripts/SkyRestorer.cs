@@ -3,23 +3,45 @@ using System.Collections;
 using UnityEngine;
 
 /// <summary>
-/// Shifts the sky, fog, ambient light and sun from a dead/grey look to a blue/alive look
-/// as DayManager.Progress goes 0 -> 1. The change eases in over Transition Duration.
+/// Shifts the sky, fog, ambient light and sun from a dead/grey look to a lush/blue look
+/// as EnvironmentHealth.Value goes 0 -> 1. The change eases in over Transition Duration.
+///
+/// Skybox/Cubemap skies work automatically: a copy using the same cubemap but with a Saturation
+/// control is created at runtime (CubemapDesaturate.shader must be inside a folder named Resources).
+/// Other skybox shaders can be driven through the Sky Colors / Sky Floats lists.
 /// </summary>
 public class SkyRestorer : MonoBehaviour
 {
     [Serializable]
     public class SkyColor
     {
-        [Tooltip("Material colour property, e.g. _SkyTint (Procedural), _Tint (Cubemap/6 Sided), _SkyColor...")]
         public string property = "_SkyTint";
-        public Color dead = new Color(0.5f, 0.5f, 0.53f);
-        public Color alive = new Color(0.35f, 0.6f, 0.95f);
+        public Color dead = new Color(0.5f, 0.5f, 0.5f);
+        public Color alive = new Color(0.5f, 0.5f, 0.5f);
+    }
+
+    [Serializable]
+    public class SkyFloat
+    {
+        public string property = "_Exposure";
+        public float dead = 0.8f;
+        public float alive = 1f;
     }
 
     [Tooltip("Defaults to the scene's skybox. A copy is made, so the asset isn't modified.")]
     public Material skybox;
-    public SkyColor[] skyColors = { new SkyColor() };
+    [Tooltip("Optional. Found automatically in a Resources folder if empty.")]
+    public Shader desaturateShader;
+
+    [Header("Cubemap sky (automatic)")]
+    [Range(0f, 1f)] public float deadSaturation = 0.05f;
+    [Range(0f, 1f)] public float aliveSaturation = 1f;
+    public float deadExposure = 0.8f;
+    public float aliveExposure = 1f;
+
+    [Header("Other skybox shaders (ignored for cubemap skies)")]
+    public SkyColor[] skyColors = { };
+    public SkyFloat[] skyFloats = { };
 
     [Header("Fog")]
     public bool controlFog = true;
@@ -41,31 +63,62 @@ public class SkyRestorer : MonoBehaviour
     [Min(0f)] public float transitionDuration = 2f;
 
     Material skyInstance;
+    bool cubemapMode;
     float shown;
+    readonly System.Collections.Generic.HashSet<string> warned = new System.Collections.Generic.HashSet<string>();
 
     void Awake()
     {
         Material source = skybox != null ? skybox : RenderSettings.skybox;
-        if (source != null)
+        if (source == null)
         {
-            skyInstance = new Material(source);
-            RenderSettings.skybox = skyInstance;
+            Debug.LogWarning("SkyRestorer: no skybox material found (Window > Rendering > Lighting > Environment). " +
+                             "Only fog/ambient/sun will change.", this);
+            return;
+        }
+
+        if (source.shader.name == "Skybox/Cubemap")
+        {
+            Shader shader = desaturateShader != null ? desaturateShader : Resources.Load<Shader>("CubemapDesaturate");
+            if (shader != null)
+            {
+                skyInstance = new Material(shader);
+                skyInstance.SetTexture("_Tex", source.GetTexture("_Tex"));
+                skyInstance.SetColor("_Tint", source.GetColor("_Tint"));
+                skyInstance.SetFloat("_Exposure", source.GetFloat("_Exposure"));
+                skyInstance.SetFloat("_Rotation", source.GetFloat("_Rotation"));
+                Debug.Log("SkyRestorer: made a grey-capable copy of the cubemap sky.", this);
+            }
+            else
+            {
+                Debug.LogWarning("SkyRestorer: put CubemapDesaturate.shader inside a folder named 'Resources' " +
+                                 "(Assets/Resources) so the sky can go grey.", this);
+                skyInstance = new Material(source);
+            }
         }
         else
         {
-            Debug.LogWarning("SkyRestorer: no skybox material found. Only fog/ambient/sun will change.", this);
+            skyInstance = new Material(source);
         }
+
+        cubemapMode = skyInstance.HasProperty("_Saturation");
+        RenderSettings.skybox = skyInstance;
     }
 
-    void OnEnable() => DayManager.DayChanged += OnDayChanged;
-    void OnDisable() => DayManager.DayChanged -= OnDayChanged;
+    void OnEnable() => EnvironmentHealth.Changed += OnHealthChanged;
+    void OnDisable() => EnvironmentHealth.Changed -= OnHealthChanged;
 
-    void Start() => Apply(DayManager.Progress);
+    void Start()
+    {
+        if (EnvironmentHealth.Instance == null)
+            Debug.LogWarning("SkyRestorer: add an EnvironmentHealth component to the scene, or the sky will never update.", this);
+        Apply(EnvironmentHealth.Value);
+    }
 
-    void OnDayChanged(int day)
+    void OnHealthChanged(float health)
     {
         StopAllCoroutines();
-        StartCoroutine(Transition(DayManager.Progress));
+        StartCoroutine(Transition(health));
     }
 
     IEnumerator Transition(float target)
@@ -85,10 +138,25 @@ public class SkyRestorer : MonoBehaviour
 
         if (skyInstance != null)
         {
-            foreach (SkyColor c in skyColors)
+            if (cubemapMode)
             {
-                if (skyInstance.HasProperty(c.property))
-                    skyInstance.SetColor(c.property, Color.Lerp(c.dead, c.alive, t));
+                skyInstance.SetFloat("_Saturation", Mathf.Lerp(deadSaturation, aliveSaturation, t));
+                skyInstance.SetFloat("_Exposure", Mathf.Lerp(deadExposure, aliveExposure, t));
+            }
+            else
+            {
+                foreach (SkyColor c in skyColors)
+                {
+                    if (skyInstance.HasProperty(c.property))
+                        skyInstance.SetColor(c.property, Color.Lerp(c.dead, c.alive, t));
+                    else WarnMissing(c.property);
+                }
+                foreach (SkyFloat f in skyFloats)
+                {
+                    if (skyInstance.HasProperty(f.property))
+                        skyInstance.SetFloat(f.property, Mathf.Lerp(f.dead, f.alive, t));
+                    else WarnMissing(f.property);
+                }
             }
         }
 
@@ -100,5 +168,12 @@ public class SkyRestorer : MonoBehaviour
             sun.color = Color.Lerp(sunDead, sunAlive, t);
             sun.intensity = Mathf.Lerp(sunIntensityDead, sunIntensityAlive, t);
         }
+    }
+
+    void WarnMissing(string property)
+    {
+        if (!warned.Add(property)) return;
+        Debug.LogWarning($"SkyRestorer: skybox material '{skyInstance.name}' (shader '{skyInstance.shader.name}') " +
+                         $"has no property '{property}'.", this);
     }
 }

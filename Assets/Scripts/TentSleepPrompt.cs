@@ -5,13 +5,17 @@ using UnityEngine.UI;
 /// <summary>
 /// Put this on a World Space canvas next to the tent. The panel fades in when the player
 /// is close, turns to face them, and its button skips the day.
+/// Shows the day and how many trees are planted / fully grown.
 /// </summary>
 [RequireComponent(typeof(CanvasGroup))]
 public class TentSleepPrompt : MonoBehaviour
 {
     public DayManager dayManager;
     public Button sleepButton;
+    [Tooltip("Shows the day (and the tree count too, if Tree Count Label is empty).")]
     public TMP_Text dayLabel;
+    [Tooltip("Optional separate label for the tree count.")]
+    public TMP_Text treeCountLabel;
 
     [Min(0f)] public float showDistance = 4f;
     [Min(0f)] public float hideDistance = 5f;
@@ -21,6 +25,8 @@ public class TentSleepPrompt : MonoBehaviour
     CanvasGroup group;
     Transform viewer;
     bool visible;
+
+    int shownDay = -1, shownPlanted = -1, shownGrown = -1;
 
     void Awake()
     {
@@ -45,6 +51,8 @@ public class TentSleepPrompt : MonoBehaviour
 
     void Update()
     {
+        UpdateLabels();
+
         if (viewer == null)
         {
             if (Camera.main == null) return;
@@ -65,8 +73,35 @@ public class TentSleepPrompt : MonoBehaviour
 
         if (faceViewer && offset.sqrMagnitude > 0.0001f)
             transform.rotation = Quaternion.LookRotation(offset.normalized, Vector3.up);
+    }
 
-        if (dayLabel != null)
-            dayLabel.text = $"Day {DayManager.CurrentDay + 1}";
+    void UpdateLabels()
+    {
+        int planted = 0, grown = 0;
+        foreach (TreeGrowth tree in TreeGrowth.Active)
+        {
+            if (!tree.IsPlanted) continue;
+            planted++;
+            if (tree.Progress >= 1f) grown++;
+        }
+
+        int day = DayManager.CurrentDay;
+        if (day == shownDay && planted == shownPlanted && grown == shownGrown) return;
+        shownDay = day;
+        shownPlanted = planted;
+        shownGrown = grown;
+
+        string dayText = $"Day {day + 1}";
+        string treeText = $"Trees planted: {planted} (fully grown: {grown})";
+
+        if (treeCountLabel != null)
+        {
+            if (dayLabel != null) dayLabel.text = dayText;
+            treeCountLabel.text = treeText;
+        }
+        else if (dayLabel != null)
+        {
+            dayLabel.text = dayText + "\n" + treeText;
+        }
     }
 }

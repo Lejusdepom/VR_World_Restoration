@@ -11,6 +11,7 @@ public class PlantingHole : MonoBehaviour
     void OnEnable() => All.Add(this);
     void OnDisable() => All.Remove(this);
 
+    /// <summary>Nearest unused hole within maxDistance (horizontal), or null.</summary>
     public static PlantingHole FindNearest(Vector3 position, float maxDistance)
     {
         PlantingHole best = null;
@@ -18,9 +19,7 @@ public class PlantingHole : MonoBehaviour
         foreach (PlantingHole hole in All)
         {
             if (hole.IsUsed) continue;
-            Vector3 d = hole.transform.position - position;
-            d.y = 0f; // ignore height so a sapling held above the hole still counts
-            float sqr = d.sqrMagnitude;
+            float sqr = HorizontalSqr(hole.transform.position - position);
             if (sqr <= bestSqr)
             {
                 bestSqr = sqr;
@@ -28,5 +27,23 @@ public class PlantingHole : MonoBehaviour
             }
         }
         return best;
+    }
+
+    /// <summary>Horizontal distance to the nearest unused hole, or -1 if there is none.</summary>
+    public static float NearestUnusedDistance(Vector3 position)
+    {
+        float best = float.MaxValue;
+        foreach (PlantingHole hole in All)
+        {
+            if (hole.IsUsed) continue;
+            best = Mathf.Min(best, HorizontalSqr(hole.transform.position - position));
+        }
+        return best == float.MaxValue ? -1f : Mathf.Sqrt(best);
+    }
+
+    static float HorizontalSqr(Vector3 d)
+    {
+        d.y = 0f;
+        return d.sqrMagnitude;
     }
 }

@@ -63,6 +63,13 @@ public class TreeGrowth : MonoBehaviour
                                  "If the sapling mesh is on a child, turn the option off and add that child as a stage.", this);
         }
 
+        // Stages may reference prefab assets from the Project window: spawn them as children.
+        foreach (Stage stage in stages)
+        {
+            if (stage.model != null && !stage.model.scene.IsValid())
+                stage.model = Instantiate(stage.model, transform);
+        }
+
         baseScales = new Vector3[StageCount];
         for (int i = 0; i < baseScales.Length; i++)
         {
@@ -90,7 +97,16 @@ public class TreeGrowth : MonoBehaviour
         isPlanted = true;
         plantedDay = DayManager.CurrentDay;
         ApplyStage(false);
-        Planted?.Invoke(this);
+        SafeEvents.Invoke(Planted, this);
+    }
+
+    /// <summary>Makes a tree that was marked planted (Start Planted) count as not planted again.</summary>
+    public void ForceUnplanted()
+    {
+        if (!isPlanted) return;
+        isPlanted = false;
+        currentStage = -1;
+        ApplyStage(false);
     }
 
     void OnDayChanged(int day) => ApplyStage(true);
@@ -141,6 +157,8 @@ public class TreeGrowth : MonoBehaviour
 
         bool changedFromBefore = currentStage >= 0;
         currentStage = index;
+        if (changedFromBefore)
+            Debug.Log($"TreeGrowth '{name}': day {DayManager.CurrentDay}, now stage {index + 1} of {count}.", this);
 
         Transform active = TransformAt(index);
         if (animate && changedFromBefore && popDuration > 0f && active != null)
