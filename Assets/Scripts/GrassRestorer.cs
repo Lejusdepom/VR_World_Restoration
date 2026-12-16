@@ -1,12 +1,14 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// Paints terrain detail (grass) around every planted TreeGrowth. The patch grows each day
-/// as the tree grows, and the grass prototype's colour shifts from dead to lush as total
-/// coverage increases.
+/// Restores the terrain around planted trees:
+///  - paints grass (terrain detail) around every planted TreeGrowth, spreading as the tree grows;
+///  - shifts ALL grass colours from how they look now (health 0) to livelier colours (health 1);
+///  - makes the ground texture itself greener as health grows, by building a tinted copy of each
+///    ground layer's texture (works with any terrain shader). Needs GroundTint.shader in a Resources folder.
 ///
-/// Setup: add a grass prototype to the Terrain (Paint Details tool > Edit Details) and set
-/// Detail Layer to its index here.
+/// Setup: add the grass prototype to the Terrain (Paint Details > Edit Details) and set Detail Layer to its index.
 /// </summary>
 public class GrassRestorer : MonoBehaviour
 {
@@ -18,21 +20,45 @@ public class GrassRestorer : MonoBehaviour
     [Range(0f, 1f)] [Tooltip("Grass chance at the very edge of a patch (centre is always 100%).")]
     public float edgeChance = 0.15f;
 
-    [Header("Greenness")]
-    [Min(1f)] [Tooltip("Grass area (m²) at which the grass is fully lush.")]
-    public float fullGreenArea = 600f;
-    public Color deadHealthy = new Color(0.45f, 0.5f, 0.35f);
-    public Color deadDry = new Color(0.5f, 0.45f, 0.35f);
+    [Header("Grass wind (calms the waving and the light/dark shimmer in the grass)")]
+    [Tooltip("Overrides the Terrain's wind settings for the grass.")]
+    public bool overrideWind = true;
+    [Range(0f, 1f)] [Tooltip("Terrain Settings > Wind Settings for Grass > Bending. 0 = grass doesn't bend or shimmer.")]
+    public float windBending = 0.15f;
+    [Range(0f, 1f)] public float windSpeed = 0.2f;
+    [Range(0f, 1f)] public float windSize = 0.2f;
+
+    [Header("Grass colours at full health (at zero health the grass keeps its current colours)")]
     public Color aliveHealthy = new Color(0.25f, 0.7f, 0.2f);
     public Color aliveDry = new Color(0.55f, 0.7f, 0.25f);
+
+    [Header("Ground texture at full health")]
+    public bool recolorGround = true;
+    [Tooltip("Tint every terrain layer. Turn off to tint only the layer below.")]
+    public bool recolorAllGroundLayers = true;
+    [Min(0)] public int groundLayerIndex = 0;
+    [Range(0.3f, 2.5f)] [Tooltip("How the ground follows health. 1 = directly (changes from the first tree). Higher = changes later.")]
+    public float groundResponse = 1f;
+    [Tooltip("Colours of the ground texture are multiplied by this at full health (red, green, blue). Lower red/blue + higher green = greener.")]
+    public Vector3 aliveGroundTint = new Vector3(0.7f, 1.2f, 0.5f);
+    [Range(0f, 2f)] [Tooltip("1 = unchanged colour strength. Above 1 = more vivid.")]
+    public float aliveGroundSaturation = 1.3f;
+    [Range(256, 2048)] [Tooltip("Largest size of the tinted ground textures (lower = less memory).")]
+    public int groundTextureMaxSize = 1024;
 
     TerrainData data;
     int res;
     Vector3 size;
-    float cellArea;
-    bool[,] painted;
-    int paintedCount;
     float noiseOffset;
+
+    Color[] deadHealthy;
+    Color[] deadDry;
+    TerrainLayer[] layers;
+    TerrainLayer[] originalLayers;
+    readonly List<int> groundIndices = new List<int>();
+    readonly Dictionary<int, Texture2D> tintedTextures = new Dictionary<int, Texture2D>();
+    Material tintMaterial;
+    bool warnedAboutShader;
 
     void Awake()
     {
@@ -55,14 +81,44 @@ public class GrassRestorer : MonoBehaviour
         data = terrain.terrainData;
         res = data.detailResolution;
         size = data.size;
-        cellArea = (size.x / res) * (size.z / res);
-        painted = new bool[res, res];
+        if (overrideWind)
+        {
+            data.wavingGrassStrength = windBending;
+            data.wavingGrassSpeed = windSpeed;
+            data.wavingGrassAmount = windSize;
+        }
         noiseOffset = Random.Range(0f, 1000f);
 
-        if (detailLayer >= data.detailPrototypes.Length)
+        DetailPrototype[] prototypes = data.detailPrototypes;
+        if (detailLayer >= prototypes.Length)
         {
             Debug.LogError("GrassRestorer: Detail Layer index doesn't exist on this terrain.", this);
             enabled = false;
+            return;
+        }
+
+        // Remember how the grass looks now: that is the "dead" look.
+        deadHealthy = new Color[prototypes.Length];
+        deadDry = new Color[prototypes.Length];
+        for (int i = 0; i < prototypes.Length; i++)
+        {
+            deadHealthy[i] = prototypes[i].healthyColor;
+            deadDry[i] = prototypes[i].dryColor;
+        }
+
+        layers = data.terrainLayers;
+        originalLayers = (TerrainLayer[])layers.Clone();
+        if (recolorGround)
+        {
+            for (int i = 0; i < layers.Length; i++)
+            {
+                if (layers[i] == null || layers[i].diffuseTexture == null) continue;
+                if (!recolorAllGroundLayers && i != groundLayerIndex) continue;
+                groundIndices.Add(i);
+            }
+
+            if (groundIndices.Count == 0)
+                Debug.LogWarning("GrassRestorer: no terrain layers with a diffuse texture found to recolour.", this);
         }
     }
 
@@ -78,22 +134,126 @@ public class GrassRestorer : MonoBehaviour
         TreeGrowth.Planted -= OnPlanted;
     }
 
-    void Start() => RepaintAll();
-
-    void OnDayChanged(int day) => RepaintAll();
-
-    void OnPlanted(TreeGrowth tree)
+    void OnDestroy()
     {
-        Paint(tree.transform.position, tree.GrassRadius);
-        UpdateColor();
+        foreach (Texture2D t in tintedTextures.Values)
+            if (t != null) Destroy(t);
+        if (tintMaterial != null) Destroy(tintMaterial);
     }
 
-    void RepaintAll()
+    void Start() => Refresh();
+    void OnDayChanged(int day) => Refresh();
+    void OnPlanted(TreeGrowth tree) => Refresh();
+
+    // Colours first, then the grass patches, so a colour update can never wipe painted grass.
+    void Refresh()
     {
+        float grassT = EnvironmentHealth.Visual;
+        float groundT = Mathf.Pow(EnvironmentHealth.Value, groundResponse);
+        ApplyColors(grassT, groundT);
+        Debug.Log($"GrassRestorer: grass at {grassT:P0}, ground at {groundT:P0} ({groundIndices.Count} ground layer(s) tinted).", this);
+
         foreach (TreeGrowth tree in TreeGrowth.Active)
             if (tree.IsPlanted)
                 Paint(tree.transform.position, tree.GrassRadius);
-        UpdateColor();
+    }
+
+    void ApplyColors(float t, float groundT)
+    {
+        DetailPrototype[] prototypes = data.detailPrototypes;
+        for (int i = 0; i < prototypes.Length && i < deadHealthy.Length; i++)
+        {
+            prototypes[i].healthyColor = Color.Lerp(deadHealthy[i], aliveHealthy, t);
+            prototypes[i].dryColor = Color.Lerp(deadDry[i], aliveDry, t);
+        }
+        data.detailPrototypes = prototypes;
+        data.RefreshPrototypes();
+
+        if (groundIndices.Count == 0) return;
+
+        List<Object> toDestroy = new List<Object>();
+        foreach (int i in groundIndices)
+        {
+            if (layers[i] != originalLayers[i]) toDestroy.Add(layers[i]);
+            if (tintedTextures.TryGetValue(i, out Texture2D oldTexture))
+            {
+                toDestroy.Add(oldTexture);
+                tintedTextures.Remove(i);
+            }
+
+            // A fresh copy of the layer each time, so the terrain definitely notices the change.
+            TerrainLayer clone = Instantiate(originalLayers[i]);
+            clone.name = originalLayers[i].name + " (Restored)";
+
+            if (groundT > 0.001f)
+            {
+                Texture2D tinted = BuildTintedTexture(originalLayers[i].diffuseTexture, groundT);
+                if (tinted != null)
+                {
+                    clone.diffuseTexture = tinted;
+                    tintedTextures[i] = tinted;
+                }
+            }
+            layers[i] = clone;
+        }
+
+        data.terrainLayers = layers;
+        terrain.Flush();
+        foreach (Object o in toDestroy) Destroy(o);
+    }
+
+    Texture2D BuildTintedTexture(Texture source, float t)
+    {
+        if (tintMaterial == null)
+        {
+            Shader shader = Resources.Load<Shader>("GroundTint");
+            if (shader == null)
+            {
+                if (!warnedAboutShader)
+                {
+                    warnedAboutShader = true;
+                    Debug.LogWarning("GrassRestorer: put GroundTint.shader inside a folder named 'Resources' " +
+                                     "(Assets/Resources) so the ground can turn green.", this);
+                }
+                return null;
+            }
+            tintMaterial = new Material(shader);
+        }
+
+        Vector3 tint = Vector3.Lerp(Vector3.one, aliveGroundTint, t);
+        tintMaterial.SetVector("_Tint", new Vector4(tint.x, tint.y, tint.z, 1f));
+        tintMaterial.SetFloat("_Saturation", Mathf.Lerp(1f, aliveGroundSaturation, t));
+
+        int w = Mathf.Min(source.width, groundTextureMaxSize);
+        int h = Mathf.Min(source.height, groundTextureMaxSize);
+        RenderTexture rt = RenderTexture.GetTemporary(w, h, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
+        RenderTexture previous = RenderTexture.active;
+        Texture2D result = null;
+
+        try
+        {
+            Graphics.Blit(source, rt, tintMaterial);
+            RenderTexture.active = rt;
+
+            result = new Texture2D(w, h, TextureFormat.RGBA32, true, false);
+            result.ReadPixels(new Rect(0, 0, w, h), 0, 0);
+            result.wrapMode = source.wrapMode;
+            result.filterMode = FilterMode.Bilinear;
+            result.anisoLevel = source.anisoLevel;
+            result.Apply(true, true); // build mipmaps, then free the CPU copy
+        }
+        catch (System.Exception e)
+        {
+            Debug.LogWarning("GrassRestorer: couldn't tint a ground texture: " + e.Message, this);
+            if (result != null) Destroy(result);
+            result = null;
+        }
+        finally
+        {
+            RenderTexture.active = previous;
+            RenderTexture.ReleaseTemporary(rt);
+        }
+        return result;
     }
 
     void Paint(Vector3 center, float radius)
@@ -130,27 +290,9 @@ public class GrassRestorer : MonoBehaviour
 
                 int value = Mathf.Max(1, Mathf.RoundToInt(maxDensity * Mathf.Lerp(1f, 0.4f, d)));
                 if (value > layer[j, i]) layer[j, i] = value;
-
-                if (!painted[z0 + j, x0 + i])
-                {
-                    painted[z0 + j, x0 + i] = true;
-                    paintedCount++;
-                }
             }
         }
 
         data.SetDetailLayer(x0, z0, detailLayer, layer);
-    }
-
-    void UpdateColor()
-    {
-        float coverage = Mathf.Clamp01(paintedCount * cellArea / fullGreenArea);
-
-        DetailPrototype[] prototypes = data.detailPrototypes;
-        DetailPrototype p = prototypes[detailLayer];
-        p.healthyColor = Color.Lerp(deadHealthy, aliveHealthy, coverage);
-        p.dryColor = Color.Lerp(deadDry, aliveDry, coverage);
-        data.detailPrototypes = prototypes;
-        data.RefreshPrototypes();
     }
 }

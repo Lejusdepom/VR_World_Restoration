@@ -334,6 +334,8 @@ MonoBehaviour:
   cloudCover: 0
   windSpeed: 1
   windDirection: 127
+  cloudTransitionSeconds: 12
+  clearSkyCloudCover: 0
 --- !u!1 &73808061
 GameObject:
   m_ObjectHideFlags: 0
@@ -606,63 +608,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 95484369}
   m_CullTransparentMesh: 1
---- !u!1001 &120866124
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 0}
-    m_Modifications:
-    - target: {fileID: -6689036041284674117, guid: 6e05161c8a3688c40ba9f36952e5f89c, type: 3}
-      propertyPath: m_Name
-      value: realistic_tree
-      objectReference: {fileID: 0}
-    - target: {fileID: 2774220344278030320, guid: 6e05161c8a3688c40ba9f36952e5f89c, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 54.106625
-      objectReference: {fileID: 0}
-    - target: {fileID: 2774220344278030320, guid: 6e05161c8a3688c40ba9f36952e5f89c, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0.31440628
-      objectReference: {fileID: 0}
-    - target: {fileID: 2774220344278030320, guid: 6e05161c8a3688c40ba9f36952e5f89c, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 52.300053
-      objectReference: {fileID: 0}
-    - target: {fileID: 2774220344278030320, guid: 6e05161c8a3688c40ba9f36952e5f89c, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 0.7071068
-      objectReference: {fileID: 0}
-    - target: {fileID: 2774220344278030320, guid: 6e05161c8a3688c40ba9f36952e5f89c, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: -0.7071068
-      objectReference: {fileID: 0}
-    - target: {fileID: 2774220344278030320, guid: 6e05161c8a3688c40ba9f36952e5f89c, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2774220344278030320, guid: 6e05161c8a3688c40ba9f36952e5f89c, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2774220344278030320, guid: 6e05161c8a3688c40ba9f36952e5f89c, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2774220344278030320, guid: 6e05161c8a3688c40ba9f36952e5f89c, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2774220344278030320, guid: 6e05161c8a3688c40ba9f36952e5f89c, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: -5645937942226959685, guid: 6e05161c8a3688c40ba9f36952e5f89c, type: 3}
 --- !u!1 &128513415
 GameObject:
   m_ObjectHideFlags: 0
@@ -2091,6 +2036,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   treesForFullRestoration: 10
+  visualExponent: 1.6
 --- !u!1 &264405215
 GameObject:
   m_ObjectHideFlags: 0
@@ -4415,11 +4361,19 @@ MonoBehaviour:
   maxDensity: 8
   noiseScale: 0.4
   edgeChance: 0.15
-  fullGreenArea: 600
-  deadHealthy: {r: 0.45, g: 0.5, b: 0.35, a: 1}
-  deadDry: {r: 0.5, g: 0.45, b: 0.35, a: 1}
+  overrideWind: 1
+  windBending: 0.15
+  windSpeed: 0.2
+  windSize: 0.2
   aliveHealthy: {r: 0.25, g: 0.7, b: 0.2, a: 1}
   aliveDry: {r: 0.55, g: 0.7, b: 0.25, a: 1}
+  recolorGround: 1
+  recolorAllGroundLayers: 1
+  groundLayerIndex: 0
+  groundResponse: 1
+  aliveGroundTint: {x: 0.7, y: 1.2, z: 0.5}
+  aliveGroundSaturation: 1.3
+  groundTextureMaxSize: 1024
 --- !u!4 &533590888
 Transform:
   m_ObjectHideFlags: 0
@@ -5958,63 +5912,6 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 350, y: 250}
   m_Pivot: {x: 0.5, y: 1}
---- !u!1001 &754087832
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 0}
-    m_Modifications:
-    - target: {fileID: -6689036041284674117, guid: bec8926065264a4182037dc26caaaca6, type: 3}
-      propertyPath: m_Name
-      value: realistic_tree_lowpoly
-      objectReference: {fileID: 0}
-    - target: {fileID: 2774220344278030320, guid: bec8926065264a4182037dc26caaaca6, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 56.232117
-      objectReference: {fileID: 0}
-    - target: {fileID: 2774220344278030320, guid: bec8926065264a4182037dc26caaaca6, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0.31440604
-      objectReference: {fileID: 0}
-    - target: {fileID: 2774220344278030320, guid: bec8926065264a4182037dc26caaaca6, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 35.935104
-      objectReference: {fileID: 0}
-    - target: {fileID: 2774220344278030320, guid: bec8926065264a4182037dc26caaaca6, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 0.7071068
-      objectReference: {fileID: 0}
-    - target: {fileID: 2774220344278030320, guid: bec8926065264a4182037dc26caaaca6, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: -0.7071068
-      objectReference: {fileID: 0}
-    - target: {fileID: 2774220344278030320, guid: bec8926065264a4182037dc26caaaca6, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2774220344278030320, guid: bec8926065264a4182037dc26caaaca6, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2774220344278030320, guid: bec8926065264a4182037dc26caaaca6, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2774220344278030320, guid: bec8926065264a4182037dc26caaaca6, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2774220344278030320, guid: bec8926065264a4182037dc26caaaca6, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: -5645937942226959685, guid: bec8926065264a4182037dc26caaaca6, type: 3}
 --- !u!1 &762009635
 GameObject:
   m_ObjectHideFlags: 0
@@ -10238,6 +10135,59 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1266928104}
   m_CullTransparentMesh: 1
+--- !u!1 &1274815326
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1274815328}
+  - component: {fileID: 1274815327}
+  m_Layer: 0
+  m_Name: FogRestorer
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1274815327
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1274815326}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 42ca8cd45ee9623448bc691d459caddb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  autoFindFogObjects: 1
+  materialTargets: []
+  particleTargets: []
+  onFogColorChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  brightness: 1
+  healedOpacity: 0.1
+  fogResponse: 0.6
+--- !u!4 &1274815328
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1274815326}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 37.601955, y: 1.2617707, z: 48.307827}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1290771285
 GameObject:
   m_ObjectHideFlags: 0
@@ -11453,6 +11403,69 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1451002449}
   m_CullTransparentMesh: 1
+--- !u!1 &1454459401
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1454459403}
+  - component: {fileID: 1454459402}
+  m_Layer: 0
+  m_Name: WeatherRandomizer
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1454459402
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1454459401}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b9960453dfda6b941b666cd4ce062ef5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  sky: {fileID: 1185118697}
+  tmpDropdown: {fileID: 0}
+  legacyDropdown: {fileID: 0}
+  weights:
+  - label: Clear Sky
+    weightWhenDead: 1
+    weightWhenHealthy: 4
+  - label: Partly Cloudy
+    weightWhenDead: 2
+    weightWhenHealthy: 3
+  - label: Cloudy
+    weightWhenDead: 4
+    weightWhenHealthy: 2
+  - label: Rainy
+    weightWhenDead: 3
+    weightWhenHealthy: 1
+  maxRepeatsInARow: 2
+  useFixedSeed: 0
+  seed: 12345
+--- !u!4 &1454459403
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1454459401}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 37.601955, y: 1.2617707, z: 48.307827}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1470990444
 GameObject:
   m_ObjectHideFlags: 0
@@ -13538,14 +13551,14 @@ Light:
   m_Enabled: 1
   serializedVersion: 11
   m_Type: 1
-  m_Color: {r: 1, g: 0.9456522, b: 0.85, a: 1}
-  m_Intensity: 0.5
+  m_Color: {r: 0.9227562, g: 0.9811321, b: 0.5322179, a: 1}
+  m_Intensity: 3.88
   m_Range: 10
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
   m_CookieSize: 10
   m_Shadows:
-    m_Type: 2
+    m_Type: 0
     m_Resolution: -1
     m_CustomResolution: -1
     m_Strength: 1
@@ -13578,7 +13591,7 @@ Light:
     serializedVersion: 2
     m_Bits: 4294967295
   m_RenderingLayerMask: 1
-  m_Lightmapping: 1
+  m_Lightmapping: 2
   m_LightShadowCasterMode: 0
   m_AreaSize: {x: 1, y: 1}
   m_BounceIntensity: 1
@@ -15410,6 +15423,8 @@ MonoBehaviour:
   aliveSaturation: 1
   deadExposure: 0.8
   aliveExposure: 1
+  tintSkyWhenHealed: 1
+  aliveTint: {r: 0.4, g: 0.62, b: 1, a: 1}
   skyColors: []
   skyFloats:
   - property: _Saturation
@@ -15419,16 +15434,25 @@ MonoBehaviour:
     dead: 0.8
     alive: 1
   controlFog: 1
+  matchFogToSky: 1
+  fogBrightness: 1
+  sampleAboveHorizonDegrees: 8
   fogDead: {r: 0.55, g: 0.56, b: 0.58, a: 1}
   fogAlive: {r: 0.7, g: 0.82, b: 0.95, a: 1}
+  thinFogWhenHealed: 1
+  healedFogStrength: 0.3
+  fogResponse: 0.6
   controlAmbient: 0
-  ambientDead: {r: 0.4, g: 0.4, b: 0.42, a: 1}
-  ambientAlive: {r: 0.6, g: 0.7, b: 0.85, a: 1}
-  sun: {fileID: 0}
-  sunDead: {r: 0.75, g: 0.75, b: 0.78, a: 1}
-  sunAlive: {r: 1, g: 0.96, b: 0.86, a: 1}
-  sunIntensityDead: 0.6
-  sunIntensityAlive: 1.2
+  ambientDead: {r: 0.3301887, g: 0.3301887, b: 0.3301887, a: 1}
+  ambientAlive: {r: 0.4475792, g: 0.8867924, b: 0.48151806, a: 1}
+  sun: {fileID: 1815318736}
+  deadSunIntensity: 0.1
+  sunAppearsAtHealth: 0.2
+  sunDeadColor: {r: 0.75, g: 0.75, b: 0.78, a: 1}
+  showSunInSky: 1
+  sunDiscSize: 3
+  sunGlow: 0.7974544
+  sunDiscColor: {r: 1, g: 0.96, b: 0.8, a: 1}
   transitionDuration: 2
 --- !u!1 &2046629158
 GameObject:
@@ -28052,9 +28076,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   rainSystem: {fileID: 4666213549572917077}
   splashSystem: {fileID: 1437356246656575872}
+  clouds: {fileID: 0}
   rainIntensity: 1
   splashIntensity: 1
   maxRainEmission: 2000
+  cloudCoverToStartRain: 0.6
+  rainFadeSeconds: 4
   isRaining: 0
 --- !u!199 &7852117670801031040
 ParticleSystemRenderer:
@@ -28181,5 +28208,5 @@ SceneRoots:
   - {fileID: 533590888}
   - {fileID: 2026965649}
   - {fileID: 249510156}
-  - {fileID: 120866124}
-  - {fileID: 754087832}
+  - {fileID: 1454459403}
+  - {fileID: 1274815328}

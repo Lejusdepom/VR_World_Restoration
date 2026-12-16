@@ -15,14 +15,14 @@ public class VRDebugLog : MonoBehaviour
     // Make these smaller/larger if the text is hard to read.
     const float FontSize = 1.2f;
     const float TextWidth = 1.6f;
-    const float Scale = 0.3f; // overall size of the text panel: lower = smaller
+    const float Scale = 0.4f; // overall size of the text panel: lower = smaller
     const int MaxLines = 10;
-    const float ShowSeconds = 20f;
+    const float ShowSeconds = 30f;
 
     static readonly string[] Tags =
     {
         "PlantableSapling", "PlantingHole", "TreeGrowth", "GrassRestorer", "SkyRestorer",
-        "EnvironmentHealth", "DayManager", "ScreenFader", "TentSleepPrompt", "SafeEvents", "Grab:"
+        "EnvironmentHealth", "WeatherRandomizer", "VolumetricFogRestorer", "CloudController", "DayManager", "ScreenFader", "TentSleepPrompt", "SafeEvents", "Grab:"
     };
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -36,6 +36,7 @@ public class VRDebugLog : MonoBehaviour
     readonly List<string> lines = new List<string>();
     readonly HashSet<XRBaseInteractor> watched = new HashSet<XRBaseInteractor>();
     TextMeshPro label;
+    GameObject background;
     float hideAt;
     float nextScan;
     bool dirty;
@@ -112,6 +113,16 @@ public class VRDebugLog : MonoBehaviour
             label.outlineWidth = 0.2f;
             label.outlineColor = Color.black;
             label.rectTransform.sizeDelta = new Vector2(TextWidth / Scale, 0.6f / Scale);
+
+            // dark panel behind the text so it is readable against any sky
+            background = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            Destroy(background.GetComponent<Collider>());
+            background.transform.SetParent(label.transform, false);
+            background.transform.localPosition = new Vector3(0f, 0f, 0.05f);
+            background.transform.localScale = new Vector3(TextWidth / Scale, 0.6f / Scale, 1f);
+            Renderer panel = background.GetComponent<Renderer>();
+            panel.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            panel.material = new Material(Shader.Find("Sprites/Default")) { color = new Color(0f, 0f, 0f, 0.7f) };
         }
 
         if (label.transform.parent != cam.transform)
@@ -130,6 +141,8 @@ public class VRDebugLog : MonoBehaviour
             dirty = false;
         }
 
-        label.enabled = Time.unscaledTime < hideAt;
+        bool show = Time.unscaledTime < hideAt;
+        label.enabled = show;
+        if (background != null) background.SetActive(show);
     }
 }
