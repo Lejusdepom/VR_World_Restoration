@@ -22801,7 +22801,6 @@ GameObject:
   - component: {fileID: 1984902579}
   - component: {fileID: 1984902578}
   - component: {fileID: 1984902577}
-  - component: {fileID: 1984902576}
   m_Layer: 5
   m_Name: MainMenu
   m_TagString: Untagged
@@ -22809,26 +22808,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &1984902576
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1984902575}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 3438862a860825d439dfa07af0ff48bc, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  dayManager: {fileID: 0}
-  sleepButton: {fileID: 2089617736}
-  dayLabel: {fileID: 293234123}
-  treeCountLabel: {fileID: 0}
-  showDistance: 4
-  hideDistance: 5
-  fadeSpeed: 6
-  faceViewer: 1
 --- !u!225 &1984902577
 CanvasGroup:
   m_ObjectHideFlags: 0
@@ -22932,11 +22911,11 @@ RectTransform:
   m_GameObject: {fileID: 1984902575}
   m_LocalRotation: {x: -0, y: -0.53091025, z: -0, w: -0.8474281}
   m_LocalPosition: {x: 0, y: 0, z: 49.903}
-  m_LocalScale: {x: 0.00157, y: 0.00157, z: 0.00157}
+  m_LocalScale: {x: 0.0015700001, y: 0.00157, z: 0.0015700001}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1944107320}
-  m_Father: {fileID: 0}
+  m_Father: {fileID: 2046629159}
   m_LocalEulerAnglesHint: {x: 0, y: -295.866, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 0, y: 0}
@@ -23370,6 +23349,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 546380355}
+  - {fileID: 1984902582}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2064529225
@@ -24238,25 +24218,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f8c2bd47f5074723ad4d149795ace1e4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
---- !u!114 &2124443628
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2124443625}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b384c2ef0ce64aa9a6e2d71de8f11942, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
-  terrains:
-  - {fileID: 505666986}
-  - {fileID: 903177181}
-  healthyGrassColor: {r: 0.25, g: 0.7, b: 0.2, a: 1}
-  dryGrassColor: {r: 0.55, g: 0.7, b: 0.25, a: 1}
-  groundDiffuseRemapMin: {x: 0.1, y: 0.25, z: 0.05, w: 0}
-  groundDiffuseRemapMax: {x: 0.75, y: 1, z: 0.45, w: 1}
 --- !u!4 &2124443627
 Transform:
   m_ObjectHideFlags: 0
@@ -24277,6 +24238,25 @@ Transform:
   - {fileID: 698647617}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2124443628
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2124443625}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b384c2ef0ce64aa9a6e2d71de8f11942, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  terrains:
+  - {fileID: 505666986}
+  - {fileID: 903177181}
+  healthyGrassColor: {r: 0.25, g: 0.7, b: 0.2, a: 1}
+  dryGrassColor: {r: 0.55, g: 0.7, b: 0.25, a: 1}
+  groundDiffuseRemapMin: {x: 0.1, y: 0.25, z: 0.05, w: 0}
+  groundDiffuseRemapMax: {x: 0.75, y: 1, z: 0.45, w: 1}
 --- !u!1 &2140134476
 GameObject:
   m_ObjectHideFlags: 0
@@ -35997,7 +35977,6 @@ SceneRoots:
   m_Roots:
   - {fileID: 1373153106}
   - {fileID: 2046629159}
-  - {fileID: 1984902582}
   - {fileID: 1783572214}
   - {fileID: 1565887663878291441}
   - {fileID: 1703568386}
