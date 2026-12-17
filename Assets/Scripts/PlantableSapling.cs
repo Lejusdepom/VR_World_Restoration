@@ -108,6 +108,7 @@ public class PlantableSapling : MonoBehaviour, IXRSelectFilter
 
         hole.IsUsed = true;
         plantedHere = true; // the select filter now refuses every grab
+        growth.SetWateringHole(hole.GetComponent<WaterableHole>());
 
         plantedPosition = hole.transform.position;
         plantedYaw = transform.eulerAngles.y;

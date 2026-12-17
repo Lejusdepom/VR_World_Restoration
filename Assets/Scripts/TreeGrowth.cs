@@ -38,7 +38,8 @@ public class TreeGrowth : MonoBehaviour
     [Range(0.1f, 1f)] public float popStartScale = 0.8f;
 
     bool isPlanted;
-    int plantedDay;
+    int growthDays;
+    WaterableHole wateringHole;
     int currentStage = -1;
     Vector3[] baseScales;
     Renderer selfRenderer;
@@ -47,13 +48,12 @@ public class TreeGrowth : MonoBehaviour
 
     public bool IsPlanted => isPlanted;
     public float Progress => !isPlanted ? 0f
-        : Mathf.Clamp01((DayManager.CurrentDay - plantedDay) / (float)Mathf.Max(1, daysToFullyGrow));
+        : Mathf.Clamp01(growthDays / (float)Mathf.Max(1, daysToFullyGrow));
     public float GrassRadius => Mathf.Lerp(grassStartRadius, grassMaxRadius, Progress);
 
     void Awake()
     {
         isPlanted = startPlanted;
-        plantedDay = DayManager.CurrentDay;
 
         if (firstStageIsThisObject)
         {
@@ -95,9 +95,14 @@ public class TreeGrowth : MonoBehaviour
     {
         if (isPlanted) return;
         isPlanted = true;
-        plantedDay = DayManager.CurrentDay;
+        growthDays = 0;
         ApplyStage(false);
         SafeEvents.Invoke(Planted, this);
+    }
+
+    public void SetWateringHole(WaterableHole hole)
+    {
+        wateringHole = hole;
     }
 
     /// <summary>Makes a tree that was marked planted (Start Planted) count as not planted again.</summary>
@@ -109,7 +114,31 @@ public class TreeGrowth : MonoBehaviour
         ApplyStage(false);
     }
 
-    void OnDayChanged(int day) => ApplyStage(true);
+    void OnDayChanged(int day)
+    {
+        StartCoroutine(EvaluateGrowthForDay(day));
+    }
+
+    IEnumerator EvaluateGrowthForDay(int day)
+    {
+        yield return new WaitForEndOfFrame();
+        if (!isPlanted) yield break;
+
+        bool manuallyWatered = wateringHole != null && wateringHole.IsWateredToday;
+        bool naturallyWatered = RainController.IsRaining;
+
+        if (manuallyWatered || naturallyWatered)
+        {
+            growthDays = Mathf.Min(growthDays + 1, Mathf.Max(1, daysToFullyGrow));
+            Debug.Log($"TreeGrowth '{name}': watered on day {day}; growth progress {growthDays}/{daysToFullyGrow}.", this);
+        }
+        else
+        {
+            Debug.Log($"TreeGrowth '{name}': not watered on day {day}; growth paused.", this);
+        }
+
+        ApplyStage(true);
+    }
 
     bool IsSelfStage(int i) => firstStageIsThisObject && i == 0;
 

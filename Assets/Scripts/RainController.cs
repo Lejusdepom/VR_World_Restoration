@@ -2,6 +2,14 @@ using UnityEngine;
 
 public class RainController : MonoBehaviour
 {
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void ResetStatics()
+    {
+        IsRaining = false;
+    }
+
+    public static bool IsRaining { get; private set; }
+
     public ParticleSystem rainSystem;
     public ParticleSystem splashSystem;
 
@@ -38,6 +46,7 @@ public class RainController : MonoBehaviour
     public void SetRaining(bool raining)
     {
         isRaining = raining;
+        IsRaining = raining;
         UpdateRainParticles();
     }
 
