@@ -334,6 +334,8 @@ MonoBehaviour:
   cloudCover: 0
   windSpeed: 1
   windDirection: 127
+  cloudTransitionSeconds: 12
+  clearSkyCloudCover: 0
 --- !u!1 &61164062
 GameObject:
   m_ObjectHideFlags: 0
@@ -12650,7 +12652,19 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 399074162}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 1984902583}
+        m_TargetAssemblyTypeName: MainMenu, Assembly-CSharp
+        m_MethodName: QuitGame
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!114 &399074162
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -14749,6 +14763,52 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f8c2bd47f5074723ad4d149795ace1e4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+--- !u!1 &689676886
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 689676888}
+  - component: {fileID: 689676887}
+  m_Layer: 0
+  m_Name: ScreenFader
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &689676887
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 689676886}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0f356cfe9e7c02b41a13fb83883f3203, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  fadeMaterial: {fileID: 0}
+  color: {r: 0, g: 0, b: 0, a: 1}
+--- !u!4 &689676888
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 689676886}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 42.057457, y: 1.6050053, z: 52.689217}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &698647616
 GameObject:
   m_ObjectHideFlags: 0
@@ -14810,9 +14870,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   rainSystem: {fileID: 242796539}
   splashSystem: {fileID: 61164065}
+  clouds: {fileID: 0}
   rainIntensity: 1
   splashIntensity: 1
   maxRainEmission: 2000
+  cloudCoverToStartRain: 0.6
+  rainFadeSeconds: 4
   isRaining: 0
 --- !u!1 &701445029
 GameObject:
@@ -19341,6 +19404,8 @@ MonoBehaviour:
   cloudCover: 0
   windSpeed: 1
   windDirection: 127
+  cloudTransitionSeconds: 12
+  clearSkyCloudCover: 0
 --- !u!23 &1418095037
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -21389,8 +21454,8 @@ Light:
   m_Enabled: 1
   serializedVersion: 11
   m_Type: 1
-  m_Color: {r: 1, g: 0.89, b: 0.68, a: 1}
-  m_Intensity: 0.85
+  m_Color: {r: 0.80922365, g: 0.990566, b: 0.1541919, a: 1}
+  m_Intensity: 2.86
   m_Range: 10
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -22801,6 +22866,7 @@ GameObject:
   - component: {fileID: 1984902579}
   - component: {fileID: 1984902578}
   - component: {fileID: 1984902577}
+  - component: {fileID: 1984902583}
   m_Layer: 5
   m_Name: MainMenu
   m_TagString: Untagged
@@ -22922,6 +22988,21 @@ RectTransform:
   m_AnchoredPosition: {x: 39.678, y: 1.27}
   m_SizeDelta: {x: 800, y: 400}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1984902583
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1984902575}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f7fb0ec36179d74d9b49821b8ef7eda, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  fader: {fileID: 689676887}
+  fadeDuration: 1
+  gameSceneName: GameScene
 --- !u!1 &1988569315
 GameObject:
   m_ObjectHideFlags: 0
@@ -23783,7 +23864,19 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 2089617734}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 1984902583}
+        m_TargetAssemblyTypeName: MainMenu, Assembly-CSharp
+        m_MethodName: StartGame
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!1 &2091727433
 GameObject:
   m_ObjectHideFlags: 0
@@ -35859,9 +35952,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   rainSystem: {fileID: 4666213549572917077}
   splashSystem: {fileID: 1437356246656575872}
+  clouds: {fileID: 0}
   rainIntensity: 1
   splashIntensity: 1
   maxRainEmission: 2000
+  cloudCoverToStartRain: 0.6
+  rainFadeSeconds: 4
   isRaining: 0
 --- !u!199 &7852117670801031040
 ParticleSystemRenderer:
@@ -35984,3 +36080,4 @@ SceneRoots:
   - {fileID: 1825945902}
   - {fileID: 520488744}
   - {fileID: 2124443627}
+  - {fileID: 689676888}

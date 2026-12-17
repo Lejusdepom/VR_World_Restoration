@@ -25,10 +25,6 @@ public class EnvironmentHealth : MonoBehaviour
     /// <summary>Health used for everything the player sees.</summary>
     public static float Visual => Mathf.Pow(Value, exponent);
 
-    /// <summary>Re-shapes a Visual value so it follows health with a different exponent (Value ^ newExponent).</summary>
-    public static float Reshape(float visual, float newExponent)
-        => Mathf.Pow(Mathf.Clamp01(visual), newExponent / Mathf.Max(0.01f, exponent));
-
     public static float Value
     {
         get

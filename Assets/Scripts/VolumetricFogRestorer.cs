@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.Text;
 using UnityEngine;
 using UnityEngine.Events;
@@ -8,8 +7,8 @@ using UnityEngine.Events;
 public class FogColorEvent : UnityEvent<Color> { }
 
 /// <summary>
-/// Makes volumetric fog follow the scene fog colour (which SkyRestorer matches to the sky) and become
-/// more transparent as the land heals. By default it finds objects named like "fog" or "mist" by itself.
+/// Makes volumetric fog follow the scene fog colour, which SkyRestorer shifts from grey to the sky's colour
+/// as health grows, and makes it more transparent as the land heals.
 /// Works with fog that is a mesh/plane material, a particle system, or any asset through the event
 /// (the colour passed to the event has its alpha set to the current fog strength).
 /// </summary>
@@ -25,8 +24,6 @@ public class VolumetricFogRestorer : MonoBehaviour
         [NonSerialized] public bool ready;
     }
 
-    [Tooltip("Also controls every particle system / renderer whose name contains 'fog' or 'mist'. The log lists what was found.")]
-    public bool autoFindFogObjects = true;
     public MaterialTarget[] materialTargets = { };
     public ParticleSystem[] particleTargets = { };
 
@@ -36,13 +33,8 @@ public class VolumetricFogRestorer : MonoBehaviour
     [Range(0f, 2f)] [Tooltip("Multiplies the colour. Lower it if the fog looks too bright.")]
     public float brightness = 1f;
 
-    [Range(0f, 1f)] [Tooltip("How visible the fog is at full health compared to the start. 0.15 = 15% as strong.")]
-    public float healedOpacity = 0.15f;
-
-    [Range(0.2f, 2f)] [Tooltip("How fast the fog fades as health grows. Below 1 = fades early.")]
-    public float fogResponse = 0.6f;
-
-    static readonly string[] ColorProperties = { "_BaseColor", "_Color", "_FogColor", "_TintColor", "_Tint" };
+    [Range(0f, 1f)] [Tooltip("How visible the fog is at full health compared to now. 0.3 = 30% as strong.")]
+    public float healedOpacity = 0.3f;
 
     MaterialPropertyBlock block;
     float[] particleAlpha;
@@ -52,44 +44,6 @@ public class VolumetricFogRestorer : MonoBehaviour
     void Awake()
     {
         block = new MaterialPropertyBlock();
-
-        List<MaterialTarget> materials = new List<MaterialTarget>(materialTargets);
-        List<ParticleSystem> particles = new List<ParticleSystem>(particleTargets);
-
-        if (autoFindFogObjects)
-        {
-            List<string> found = new List<string>();
-
-            foreach (ParticleSystem ps in FindObjectsByType<ParticleSystem>(FindObjectsInactive.Include, FindObjectsSortMode.None))
-            {
-                if (!LooksLikeFog(ps.name) || particles.Contains(ps)) continue;
-                particles.Add(ps);
-                found.Add(ps.name);
-            }
-
-            foreach (Renderer r in FindObjectsByType<Renderer>(FindObjectsInactive.Include, FindObjectsSortMode.None))
-            {
-                if (r is ParticleSystemRenderer || !LooksLikeFog(r.name)) continue;
-
-                bool already = false;
-                foreach (MaterialTarget m in materials)
-                    if (m.renderer == r) already = true;
-                if (already) continue;
-
-                string property = FindColorProperty(r.sharedMaterial);
-                if (property == null) continue;
-
-                materials.Add(new MaterialTarget { renderer = r, colorProperty = property });
-                found.Add(r.name);
-            }
-
-            Debug.Log(found.Count > 0
-                ? $"VolumetricFogRestorer: controlling {found.Count} fog object(s): {string.Join(", ", found)}."
-                : "VolumetricFogRestorer: no objects named like fog or mist found. Add your fog to Material Targets or Particle Targets, or use the event.", this);
-        }
-
-        materialTargets = materials.ToArray();
-        particleTargets = particles.ToArray();
 
         foreach (MaterialTarget target in materialTargets)
         {
@@ -113,25 +67,10 @@ public class VolumetricFogRestorer : MonoBehaviour
                 particleAlpha[i] = particleTargets[i].main.startColor.color.a;
     }
 
-    static bool LooksLikeFog(string objectName)
-    {
-        string n = objectName.ToLowerInvariant();
-        return n.Contains("fog") || n.Contains("mist");
-    }
-
-    static string FindColorProperty(Material material)
-    {
-        if (material == null) return null;
-        foreach (string p in ColorProperties)
-            if (material.HasProperty(p)) return p;
-        return null;
-    }
-
     void LateUpdate()
     {
         Color c = RenderSettings.fogColor;
-        float health = EnvironmentHealth.Reshape(SkyRestorer.ShownHealth, fogResponse);
-        float strength = Mathf.Lerp(1f, healedOpacity, health);
+        float strength = Mathf.Lerp(1f, healedOpacity, SkyRestorer.ShownHealth);
 
         bool sameColor = Mathf.Approximately(c.r, last.r) && Mathf.Approximately(c.g, last.g) && Mathf.Approximately(c.b, last.b);
         if (sameColor && Mathf.Approximately(strength, lastStrength)) return;
