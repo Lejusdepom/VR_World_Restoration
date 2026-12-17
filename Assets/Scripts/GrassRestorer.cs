@@ -13,17 +13,43 @@ using UnityEngine;
 public class GrassRestorer : MonoBehaviour
 {
     public Terrain terrain;
-    [Min(0)] [Tooltip("Index of the terrain detail prototype to paint.")]
+    [Min(0)]
+    [Tooltip("Index of the terrain detail prototype to paint.")]
     public int detailLayer;
     [Range(1, 16)] public int maxDensity = 8;
     [Min(0.01f)] public float noiseScale = 0.4f;
-    [Range(0f, 1f)] [Tooltip("Grass chance at the very edge of a patch (centre is always 100%).")]
+    [Range(0f, 1f)]
+    [Tooltip("Grass chance at the very edge of a patch (centre is always 100%).")]
     public float edgeChance = 0.15f;
+
+    [System.Serializable]
+    public class HealthDetail
+    {
+        [Min(0)]
+        [Tooltip("Terrain detail index (not the grass one).")]
+        public int detailIndex = 1;
+        [Range(0f, 1f)]
+        [Tooltip("Appears once health reaches this. 0.5 = 50%.")]
+        public float appearsAtHealth = 0.5f;
+        [Tooltip("Also spawn it around planted trees. Anything hand-painted on the terrain appears either way.")]
+        public bool spawnAroundTrees = true;
+        [Range(1, 16)] public int density = 3;
+        [Range(0f, 1f)]
+        [Tooltip("How much of each tree patch it can cover. Lower = sparser.")]
+        public float coverage = 0.5f;
+
+        [System.NonSerialized] public int[,] painted;
+        [System.NonSerialized] public bool shown;
+    }
+
+    [Header("Details unlocked by health (flowers, bushes, etc.)")]
+    public HealthDetail[] healthDetails = { };
 
     [Header("Grass wind (calms the waving and the light/dark shimmer in the grass)")]
     [Tooltip("Overrides the Terrain's wind settings for the grass.")]
     public bool overrideWind = true;
-    [Range(0f, 1f)] [Tooltip("Terrain Settings > Wind Settings for Grass > Bending. 0 = grass doesn't bend or shimmer.")]
+    [Range(0f, 1f)]
+    [Tooltip("Terrain Settings > Wind Settings for Grass > Bending. 0 = grass doesn't bend or shimmer.")]
     public float windBending = 0.15f;
     [Range(0f, 1f)] public float windSpeed = 0.2f;
     [Range(0f, 1f)] public float windSize = 0.2f;
@@ -37,13 +63,16 @@ public class GrassRestorer : MonoBehaviour
     [Tooltip("Tint every terrain layer. Turn off to tint only the layer below.")]
     public bool recolorAllGroundLayers = true;
     [Min(0)] public int groundLayerIndex = 0;
-    [Range(0.3f, 2.5f)] [Tooltip("How the ground follows health. 1 = directly (changes from the first tree). Higher = changes later.")]
+    [Range(0.3f, 2.5f)]
+    [Tooltip("How the ground follows health. 1 = directly (changes from the first tree). Higher = changes later.")]
     public float groundResponse = 1f;
     [Tooltip("Colours of the ground texture are multiplied by this at full health (red, green, blue). Lower red/blue + higher green = greener.")]
     public Vector3 aliveGroundTint = new Vector3(0.7f, 1.2f, 0.5f);
-    [Range(0f, 2f)] [Tooltip("1 = unchanged colour strength. Above 1 = more vivid.")]
+    [Range(0f, 2f)]
+    [Tooltip("1 = unchanged colour strength. Above 1 = more vivid.")]
     public float aliveGroundSaturation = 1.3f;
-    [Range(256, 2048)] [Tooltip("Largest size of the tinted ground textures (lower = less memory).")]
+    [Range(256, 2048)]
+    [Tooltip("Largest size of the tinted ground textures (lower = less memory).")]
     public int groundTextureMaxSize = 1024;
 
     TerrainData data;
@@ -70,13 +99,11 @@ public class GrassRestorer : MonoBehaviour
             return;
         }
 
-#if UNITY_EDITOR
-        // Work on a copy so play mode doesn't permanently edit the TerrainData asset.
+        // Work on a copy so the TerrainData asset is never edited (hidden details would be lost).
         TerrainData copy = Instantiate(terrain.terrainData);
         terrain.terrainData = copy;
         TerrainCollider col = terrain.GetComponent<TerrainCollider>();
         if (col != null) col.terrainData = copy;
-#endif
 
         data = terrain.terrainData;
         res = data.detailResolution;
@@ -95,6 +122,18 @@ public class GrassRestorer : MonoBehaviour
             Debug.LogError("GrassRestorer: Detail Layer index doesn't exist on this terrain.", this);
             enabled = false;
             return;
+        }
+
+        // Remember the hand-painted details, then hide them until health is high enough.
+        foreach (HealthDetail d in healthDetails)
+        {
+            if (d.detailIndex >= prototypes.Length || d.detailIndex == detailLayer)
+            {
+                Debug.LogWarning($"GrassRestorer: detail index {d.detailIndex} is missing or is the grass layer, skipping.", this);
+                continue;
+            }
+            d.painted = data.GetDetailLayer(0, 0, res, res, d.detailIndex);
+            data.SetDetailLayer(0, 0, d.detailIndex, new int[res, res]);
         }
 
         // Remember how the grass looks now: that is the "dead" look.
@@ -126,12 +165,14 @@ public class GrassRestorer : MonoBehaviour
     {
         DayManager.DayChanged += OnDayChanged;
         TreeGrowth.Planted += OnPlanted;
+        EnvironmentHealth.Changed += OnHealthChanged;
     }
 
     void OnDisable()
     {
         DayManager.DayChanged -= OnDayChanged;
         TreeGrowth.Planted -= OnPlanted;
+        EnvironmentHealth.Changed -= OnHealthChanged;
     }
 
     void OnDestroy()
@@ -144,6 +185,7 @@ public class GrassRestorer : MonoBehaviour
     void Start() => Refresh();
     void OnDayChanged(int day) => Refresh();
     void OnPlanted(TreeGrowth tree) => Refresh();
+    void OnHealthChanged(float health) => UpdateHealthDetails();
 
     // Colours first, then the grass patches, so a colour update can never wipe painted grass.
     void Refresh()
@@ -155,7 +197,30 @@ public class GrassRestorer : MonoBehaviour
 
         foreach (TreeGrowth tree in TreeGrowth.Active)
             if (tree.IsPlanted)
-                Paint(tree.transform.position, tree.GrassRadius);
+                Paint(tree.transform.position, tree.GrassRadius, detailLayer, maxDensity, 1f);
+
+        UpdateHealthDetails();
+    }
+
+    void UpdateHealthDetails()
+    {
+        foreach (HealthDetail d in healthDetails)
+        {
+            if (d.painted == null) continue;
+
+            bool unlocked = EnvironmentHealth.Value >= d.appearsAtHealth - 0.0001f;
+            if (unlocked != d.shown)
+            {
+                d.shown = unlocked;
+                data.SetDetailLayer(0, 0, d.detailIndex, unlocked ? d.painted : new int[res, res]);
+            }
+
+            if (!unlocked || !d.spawnAroundTrees) continue;
+
+            foreach (TreeGrowth tree in TreeGrowth.Active)
+                if (tree.IsPlanted)
+                    Paint(tree.transform.position, tree.GrassRadius, d.detailIndex, d.density, d.coverage);
+        }
     }
 
     void ApplyColors(float t, float groundT)
@@ -256,7 +321,7 @@ public class GrassRestorer : MonoBehaviour
         return result;
     }
 
-    void Paint(Vector3 center, float radius)
+    void Paint(Vector3 center, float radius, int detailIndex, int density, float coverage)
     {
         Vector3 origin = terrain.transform.position;
         float cx = (center.x - origin.x) / size.x * res;
@@ -272,7 +337,7 @@ public class GrassRestorer : MonoBehaviour
         int h = z1 - z0 + 1;
         if (w <= 0 || h <= 0) return;
 
-        int[,] layer = data.GetDetailLayer(x0, z0, w, h, detailLayer);
+        int[,] layer = data.GetDetailLayer(x0, z0, w, h, detailIndex);
 
         for (int j = 0; j < h; j++)
         {
@@ -284,15 +349,16 @@ public class GrassRestorer : MonoBehaviour
                 if (d > 1f) continue;
 
                 // Fixed noise field: patches only ever grow outward, never flicker.
-                float chance = Mathf.Lerp(1f, edgeChance, d);
-                float n = Mathf.PerlinNoise(wx * noiseScale + noiseOffset, wz * noiseScale + noiseOffset);
+                float chance = Mathf.Lerp(1f, edgeChance, d) * coverage;
+                float offset = noiseOffset + detailIndex * 37.3f; // a different pattern per detail
+                float n = Mathf.PerlinNoise(wx * noiseScale + offset, wz * noiseScale + offset);
                 if (n > chance) continue;
 
-                int value = Mathf.Max(1, Mathf.RoundToInt(maxDensity * Mathf.Lerp(1f, 0.4f, d)));
+                int value = Mathf.Max(1, Mathf.RoundToInt(density * Mathf.Lerp(1f, 0.4f, d)));
                 if (value > layer[j, i]) layer[j, i] = value;
             }
         }
 
-        data.SetDetailLayer(x0, z0, detailLayer, layer);
+        data.SetDetailLayer(x0, z0, detailIndex, layer);
     }
 }

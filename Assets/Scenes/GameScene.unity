@@ -4361,6 +4361,17 @@ MonoBehaviour:
   maxDensity: 8
   noiseScale: 0.4
   edgeChance: 0.15
+  healthDetails:
+  - detailIndex: 0
+    appearsAtHealth: 0.204
+    spawnAroundTrees: 0
+    density: 0
+    coverage: 0
+  - detailIndex: 1
+    appearsAtHealth: 0.601
+    spawnAroundTrees: 0
+    density: 0
+    coverage: 0
   overrideWind: 1
   windBending: 0.15
   windSpeed: 0.2
@@ -9738,15 +9749,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3294550145541494083, guid: fe63c4f2471befa46bdbab1679477620, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 38.83
+      value: 39.59
       objectReference: {fileID: 0}
     - target: {fileID: 3294550145541494083, guid: fe63c4f2471befa46bdbab1679477620, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 1.062
+      value: 0.027
       objectReference: {fileID: 0}
     - target: {fileID: 3294550145541494083, guid: fe63c4f2471befa46bdbab1679477620, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 52.281
+      value: 52.433
       objectReference: {fileID: 0}
     - target: {fileID: 3294550145541494083, guid: fe63c4f2471befa46bdbab1679477620, type: 3}
       propertyPath: m_LocalRotation.w
@@ -10314,7 +10325,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   brightness: 1
-  healedOpacity: 0.1
+  healedOpacity: 0.01
 --- !u!4 &1274815328
 Transform:
   m_ObjectHideFlags: 0
@@ -12531,7 +12542,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 3070517832591191953, guid: d1e57a8a6884e28438c972a829c29eb7, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 40.678787
+      value: 38.532
       objectReference: {fileID: 0}
     - target: {fileID: 3070517832591191953, guid: d1e57a8a6884e28438c972a829c29eb7, type: 3}
       propertyPath: m_LocalPosition.y
@@ -12539,7 +12550,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3070517832591191953, guid: d1e57a8a6884e28438c972a829c29eb7, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 54.701653
+      value: 53.53
       objectReference: {fileID: 0}
     - target: {fileID: 3070517832591191953, guid: d1e57a8a6884e28438c972a829c29eb7, type: 3}
       propertyPath: m_LocalRotation.w
@@ -21555,7 +21566,7 @@ Transform:
   m_GameObject: {fileID: 733000000001}
   serializedVersion: 2
   m_LocalRotation: {x: -0.5468749, y: 0.44824985, z: 0.44824985, w: 0.5468749}
-  m_LocalPosition: {x: 39.256, y: 1.469, z: 52.488}
+  m_LocalPosition: {x: 40.016, y: 0.43399996, z: 52.64}
   m_LocalScale: {x: 18, y: 18, z: 18}
   m_ConstrainProportionsScale: 0
   m_Children:

@@ -34,7 +34,7 @@ public class VolumetricFogRestorer : MonoBehaviour
     public float brightness = 1f;
 
     [Range(0f, 1f)] [Tooltip("How visible the fog is at full health compared to now. 0.3 = 30% as strong.")]
-    public float healedOpacity = 0.3f;
+    public float healedOpacity = 0.01f;
 
     MaterialPropertyBlock block;
     float[] particleAlpha;
