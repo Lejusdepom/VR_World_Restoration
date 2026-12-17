@@ -1,14 +1,19 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 public class RainController : MonoBehaviour
 {
+    static readonly HashSet<int> RainyDays = new HashSet<int>();
+
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     static void ResetStatics()
     {
         IsRaining = false;
+        RainyDays.Clear();
     }
 
     public static bool IsRaining { get; private set; }
+    public static bool WasRainingOnDay(int day) => RainyDays.Contains(day);
 
     public ParticleSystem rainSystem;
     public ParticleSystem splashSystem;
@@ -47,6 +52,7 @@ public class RainController : MonoBehaviour
     {
         isRaining = raining;
         IsRaining = raining;
+        if (raining) RainyDays.Add(DayManager.CurrentDay);
         UpdateRainParticles();
     }
 
@@ -62,6 +68,7 @@ public class RainController : MonoBehaviour
 
     void Update()
     {
+        if (isRaining) RainyDays.Add(DayManager.CurrentDay);
         float target = isRaining ? CloudFactor() : 0f;
         rainLevel = Mathf.MoveTowards(rainLevel, target, Time.deltaTime / Mathf.Max(0.01f, rainFadeSeconds));
         UpdateRainParticles();

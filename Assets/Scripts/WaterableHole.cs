@@ -8,9 +8,21 @@ public class WaterableHole : MonoBehaviour
     float wateredSeconds;
     int wateredDay = -1;
     int wateringProgressDay = -1;
-    bool permanentlyWatered;
+    Color originalDirtColor;
+    bool hasOriginalDirtColor;
     public bool IsWatered => IsWateredToday;
     public bool IsWateredToday => wateredDay == DayManager.CurrentDay;
+
+    void OnEnable() => DayManager.DayChanged += OnDayChanged;
+    void OnDisable() => DayManager.DayChanged -= OnDayChanged;
+
+    void OnDayChanged(int day)
+    {
+        wateringProgressDay = -1;
+        wateredSeconds = 0f;
+        if (hasOriginalDirtColor)
+            SetDirtColor(originalDirtColor);
+    }
 
     public void AddWater(float seconds)
     {
@@ -24,37 +36,44 @@ public class WaterableHole : MonoBehaviour
         wateredSeconds += seconds;
         if (wateredSeconds < secondsToWater) return;
 
-        if (!permanentlyWatered)
-        {
-            if (dirtRenderer == null)
-            {
-                Debug.LogError("WaterableHole: assign the DirtDisc renderer.", this);
-            }
-            else
-            {
-                Material material = dirtRenderer.sharedMaterial;
-                if (material == null || !material.HasProperty("_BaseColor"))
-                {
-                    Debug.LogError("WaterableHole: dirt material needs a Base Color property.", this);
-                }
-                else
-                {
-                    Color color = material.GetColor("_BaseColor");
-                    color.r *= 0.5f;
-                    color.g *= 0.5f;
-                    color.b *= 0.5f;
+        if (!hasOriginalDirtColor && !CacheOriginalDirtColor()) return;
 
-                    var properties = new MaterialPropertyBlock();
-                    dirtRenderer.GetPropertyBlock(properties);
-                    properties.SetColor("_BaseColor", color);
-                    dirtRenderer.SetPropertyBlock(properties);
-                }
-            }
-
-            permanentlyWatered = true;
-        }
-
+        Color wateredColor = originalDirtColor;
+        wateredColor.r *= 0.5f;
+        wateredColor.g *= 0.5f;
+        wateredColor.b *= 0.5f;
+        SetDirtColor(wateredColor);
         wateredDay = DayManager.CurrentDay;
         Debug.Log("WaterableHole: watered today.", this);
+    }
+
+    public bool WasWateredOnDay(int day) => wateredDay == day;
+
+    bool CacheOriginalDirtColor()
+    {
+        if (dirtRenderer == null)
+        {
+            Debug.LogError("WaterableHole: assign the DirtDisc renderer.", this);
+            return false;
+        }
+
+        Material material = dirtRenderer.sharedMaterial;
+        if (material == null || !material.HasProperty("_BaseColor"))
+        {
+            Debug.LogError("WaterableHole: dirt material needs a Base Color property.", this);
+            return false;
+        }
+
+        originalDirtColor = material.GetColor("_BaseColor");
+        hasOriginalDirtColor = true;
+        return true;
+    }
+
+    void SetDirtColor(Color color)
+    {
+        var properties = new MaterialPropertyBlock();
+        dirtRenderer.GetPropertyBlock(properties);
+        properties.SetColor("_BaseColor", color);
+        dirtRenderer.SetPropertyBlock(properties);
     }
 }

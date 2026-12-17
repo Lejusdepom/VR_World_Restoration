@@ -124,8 +124,9 @@ public class TreeGrowth : MonoBehaviour
         yield return new WaitForEndOfFrame();
         if (!isPlanted) yield break;
 
-        bool manuallyWatered = wateringHole != null && wateringHole.IsWateredToday;
-        bool naturallyWatered = RainController.IsRaining;
+        int completedDay = day - 1;
+        bool manuallyWatered = wateringHole != null && wateringHole.WasWateredOnDay(completedDay);
+        bool naturallyWatered = RainController.WasRainingOnDay(completedDay);
 
         if (manuallyWatered || naturallyWatered)
         {
