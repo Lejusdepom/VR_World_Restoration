@@ -7,6 +7,7 @@ public class WaterableHole : MonoBehaviour
 
     float wateredSeconds;
     bool watered;
+    public bool IsWatered => watered;
 
     public void AddWater(float seconds)
     {

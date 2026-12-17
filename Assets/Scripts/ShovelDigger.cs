@@ -6,6 +6,8 @@ using UnityEngine.XR.Interaction.Toolkit.Interactors;
 [RequireComponent(typeof(XRGrabInteractable))]
 public class ShovelDigger : MonoBehaviour
 {
+    const string DiggingSoundPath = "Audio/ShovelDig";
+
     [Tooltip("Empty child at the edge/tip of the blade")]
     public Transform bladeTip;
     public Terrain terrain;
@@ -31,11 +33,24 @@ public class ShovelDigger : MonoBehaviour
     int strokes;
     float nextHaptic;
     readonly List<Vector3> holes = new List<Vector3>();
+    AudioSource diggingAudio;
+    AudioClip diggingSound;
 
     void Awake()
     {
         grab = GetComponent<XRGrabInteractable>();
         if (terrain == null) terrain = Terrain.activeTerrain;
+
+        diggingSound = Resources.Load<AudioClip>(DiggingSoundPath);
+        if (diggingSound == null)
+            Debug.LogError($"ShovelDigger: missing Resources/{DiggingSoundPath} audio clip.", this);
+
+        diggingAudio = gameObject.AddComponent<AudioSource>();
+        diggingAudio.playOnAwake = false;
+        diggingAudio.spatialBlend = 1f;
+        diggingAudio.minDistance = 0.5f;
+        diggingAudio.maxDistance = 12f;
+        diggingAudio.volume = 0.75f;
     }
 
     void Update()
@@ -99,6 +114,7 @@ public class ShovelDigger : MonoBehaviour
     void EndStroke()
     {
         if (!reachedScoopDistance) return;
+        if (diggingSound != null) diggingAudio.PlayOneShot(diggingSound);
 
         if (strokes == 0 || Flat(strokeEntry - strokeCenter).magnitude > clusterRadius)
         {
