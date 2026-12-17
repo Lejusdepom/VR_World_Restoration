@@ -9,7 +9,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 9177539201759236129}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: AttachPoint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -43,7 +43,7 @@ GameObject:
   - component: {fileID: 5417521412888995949}
   - component: {fileID: 3369192914754667943}
   - component: {fileID: 6025184751454751429}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: DirtDisc
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -153,7 +153,8 @@ GameObject:
   - component: {fileID: 5981249650389959725}
   - component: {fileID: 5721658590443109409}
   - component: {fileID: -5523470647318586835}
-  m_Layer: 0
+  - component: {fileID: 7070596133776862628}
+  m_Layer: 6
   m_Name: Hole
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -259,6 +260,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 96ee5209081d0834eb33b1718dd1b509, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+--- !u!114 &7070596133776862628
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6918758414671400494}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 80fc169ca9a13b947a0f2687e1dadd2b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  dirtRenderer: {fileID: 3369192914754667943}
+  secondsToWater: 2
 --- !u!1 &8130825648393148249
 GameObject:
   m_ObjectHideFlags: 0
@@ -271,7 +286,7 @@ GameObject:
   - component: {fileID: 8440207215464878940}
   - component: {fileID: 3222316121160565636}
   - component: {fileID: 8326659903056327630}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Mound
   m_TagString: Untagged
   m_Icon: {fileID: 0}

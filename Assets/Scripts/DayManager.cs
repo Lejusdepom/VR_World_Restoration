@@ -14,6 +14,8 @@ public class DayManager : MonoBehaviour
     public static int CurrentDay { get; private set; }
     public static bool IsSkipping { get; private set; }
     public static int DaysToRestore { get; private set; } = 5;
+    public const int TreesPerDay = 3;
+    public static int TreesPlantedToday { get; private set; }
 
     /// <summary>0 on day 0, 1 once DaysToRestore days have passed.</summary>
     public static float Progress => Mathf.Clamp01(CurrentDay / (float)Mathf.Max(1, DaysToRestore));
@@ -24,6 +26,7 @@ public class DayManager : MonoBehaviour
         CurrentDay = 0;
         IsSkipping = false;
         DaysToRestore = 5;
+        TreesPlantedToday = 0;
         DayChanged = null;
     }
 
@@ -54,6 +57,13 @@ public class DayManager : MonoBehaviour
 
     void OnValidate() => DaysToRestore = Mathf.Max(1, daysToRestore);
 
+    public static bool TryUsePlantingSlot()
+    {
+        if (TreesPlantedToday >= TreesPerDay) return false;
+        TreesPlantedToday++;
+        return true;
+    }
+
     public void SkipDay()
     {
         if (IsSkipping) return;
@@ -70,6 +80,7 @@ public class DayManager : MonoBehaviour
         RepositionPlayer();
 
         CurrentDay++;
+        TreesPlantedToday = 0;
         DayChanged?.Invoke(CurrentDay);
 
         yield return new WaitForSeconds(blackHoldDuration);

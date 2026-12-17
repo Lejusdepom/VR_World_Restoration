@@ -26,7 +26,7 @@ public class TentSleepPrompt : MonoBehaviour
     Transform viewer;
     bool visible;
 
-    int shownDay = -1, shownPlanted = -1, shownGrown = -1, shownHealth = -1;
+    int shownDay = -1, shownPlanted = -1, shownGrown = -1, shownHealth = -1, shownToday = -1;
 
     void Awake()
     {
@@ -87,14 +87,16 @@ public class TentSleepPrompt : MonoBehaviour
 
         int day = DayManager.CurrentDay;
         int health = Mathf.RoundToInt(EnvironmentHealth.Value * 100f);
-        if (day == shownDay && planted == shownPlanted && grown == shownGrown && health == shownHealth) return;
+        int today = DayManager.TreesPlantedToday;
+        if (day == shownDay && planted == shownPlanted && grown == shownGrown && health == shownHealth && today == shownToday) return;
         shownHealth = health;
         shownDay = day;
         shownPlanted = planted;
         shownGrown = grown;
+        shownToday = today;
 
         string dayText = $"Day {day + 1}";
-        string treeText = $"Trees planted: {planted} (fully grown: {grown})\nEnvironment health: {health}%";
+        string treeText = $"Trees planted: {planted} (fully grown: {grown})\nPlanted today: {today}/{DayManager.TreesPerDay}\nEnvironment health: {health}%";
 
         if (treeCountLabel != null)
         {

@@ -100,6 +100,12 @@ public class PlantableSapling : MonoBehaviour, IXRSelectFilter
             return;
         }
 
+        if (!DayManager.TryUsePlantingSlot())
+        {
+            Debug.Log("PlantableSapling: daily limit of 3 trees reached. Sleep to plant more.", this);
+            return;
+        }
+
         hole.IsUsed = true;
         plantedHere = true; // the select filter now refuses every grab
 
