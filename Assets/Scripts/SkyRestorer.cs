@@ -71,9 +71,7 @@ public class SkyRestorer : MonoBehaviour
     [Tooltip("The scene fog gets thinner as health grows.")]
     public bool thinFogWhenHealed = true;
     [Range(0.05f, 1f)] [Tooltip("How strong the fog is at full health compared to now. 0.3 = 30% as thick.")]
-    public float healedFogStrength = 0.15f;
-    [Range(0.2f, 2f)] [Tooltip("How fast the fog thins as health grows. Below 1 = thins early (before the sky changes much).")]
-    public float fogResponse = 0.6f;
+    public float healedFogStrength = 0.3f;
 
     [Header("Ambient (Environment Lighting Source must be Color)")]
     public bool controlAmbient = false;
@@ -203,6 +201,7 @@ public class SkyRestorer : MonoBehaviour
 
     void OnHealthChanged(float health)
     {
+        Debug.Log($"SkyRestorer: health {health:P0}, sky and fog now heading to {EnvironmentHealth.Visual:P0}.", this);
         StopAllCoroutines();
         StartCoroutine(Transition(EnvironmentHealth.Visual));
     }
@@ -258,7 +257,7 @@ public class SkyRestorer : MonoBehaviour
 
     void ApplyFogThickness(float t)
     {
-        float strength = Mathf.Lerp(1f, healedFogStrength, EnvironmentHealth.Reshape(t, fogResponse));
+        float strength = Mathf.Lerp(1f, healedFogStrength, t);
         if (baseFogMode == FogMode.Linear)
         {
             RenderSettings.fogStartDistance = baseFogStart / strength;
